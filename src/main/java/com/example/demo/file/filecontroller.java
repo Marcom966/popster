@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.apache.coyote.Response;
@@ -76,8 +77,9 @@ public class filecontroller {
 
     @GetMapping("/songName")
     public ResponseEntity<fileResponse> getFileJsonBySongName(@RequestParam String songName) {
-        ResponseEntity<byte[]> fileGeneral = filesService.getFile(songName);
-        fileToUpload file = filesService.getTheFile(songName);
+        ResponseEntity<byte[]> fileGeneral = filesService.getFileBySongName(songName);
+        String id = Objects.requireNonNull(fileGeneral.getHeaders().getFirst("id"));
+        fileToUpload file = filesService.getTheFile(id);
         String fileUrl = ServletUriComponentsBuilder.fromCurrentContextPath().path("/api/v1/file/").path(file.getSongName()).toUriString();
         fileResponse fileRes = new fileResponse(file.getFileName(), file.getFileSize().length, fileUrl, file.getType(), file.getId(), file.getUsernName(), fileGeneral.getBody(), file.getArtistName(), file.getSongName());
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + file.getFileName() + "\"").body(fileRes);

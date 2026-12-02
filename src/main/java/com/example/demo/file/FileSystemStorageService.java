@@ -65,6 +65,14 @@ public class FileSystemStorageService {
     public fileToUpload getTheFile(String id){
         return repo.findById(id).orElseThrow(()-> new RuntimeException("file not found with id: "+id));
     }
+    public ResponseEntity<byte[]> getFileBySongName(String songName){
+        fileToUpload file = repo.findBySongName(songName);
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("content-disposition", "attachment; filename"+file.getFileName());
+        headers.set("content-type", file.getType());
+        headers.set("id", file.getId());
+        return new ResponseEntity<>(file.getFileSize(), headers, HttpStatus.OK);
+    }
 
     public void delete (String id) {
         Optional<fileToUpload> fileToDelete = repo.findById(id);
